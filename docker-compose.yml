@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  # Nginx API Gateway
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - items-service
+      - order-service
+      - payment-service
+    networks:
+      - microservices-network
+
+  # Items Service (Node.js)
+  items-service:
+    build:
+      context: ./items
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    networks:
+      - microservices-network
+
+  # Order Service (Go)
+  order-service:
+    build:
+      context: ./order
+      dockerfile: Dockerfile
+    ports:
+      - "3002:3002"
+    networks:
+      - microservices-network
+
+  # Payment Service (Python/Flask)
+  payment-service:
+    build:
+      context: ./payment
+      dockerfile: Dockerfile
+    ports:
+      - "3003:3003"
+    networks:
+      - microservices-network
+
+networks:
+  microservices-network:
+    driver: bridge
